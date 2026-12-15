@@ -56,8 +56,21 @@ Last verified 2026-12-15 at 8959d9e: setup, a warning-free build, `test-expr` an
 
 | PR | Branch (chrisrude) | Change | Status |
 |----|--------------------|--------|--------|
-| [#24](https://github.com/PuzzleTechHub/nutrimatic/pull/24) | `gcc15` (ab77dd3) | Support compilation under GCC 15 | open, no review yet (2026-12-15) |
-| [#25](https://github.com/PuzzleTechHub/nutrimatic/pull/25) | `glibc-2.43` (457d6b0) | Use gettext 1.0 under glibc 2.43 | open, no review yet (2026-12-15) |
+| [#24](https://github.com/PuzzleTechHub/nutrimatic/pull/24) | `gcc15` (ab77dd3) | Support compilation under GCC 15 | merged 2026-12-15 |
+| [#25](https://github.com/PuzzleTechHub/nutrimatic/pull/25) | `glibc-2.43` (457d6b0) | Use gettext 1.0 under glibc 2.43 | merged 2026-12-15 |
+
+After merging, the maintainer asked whether newer dependencies could replace the two workarounds (findings of
+2026-12-15, from sources and Conan Center's recipes; nothing new built):
+
+- **openfst:** yes. `openfst/1.8.4` (on Conan Center) fixes the unused-template error GCC 15 rejects; our
+  sources pass a GCC 15 `-fsyntax-only -Werror` check against its headers without `-Wno-template-body`, so the
+  bump would drop that flag from `dev_setup.py` and `meson.build`. Not yet full-built or tested. On `main` it
+  also needs Brontitall's goldens checked, since openfst runs the parser and `find-expr`.
+- **tre:** no. Conan Center has one tre, `cci.20230717` (commit 07e66d0, between v0.8.0 and v0.9.0, still
+  calling itself 0.8.0), and its recipe pins `gettext/[>=0.21 <1]`, which resolves to 0.26: gettext itself
+  then fails to compile under glibc 2.43. tre asks only for gettext 0.17's macros, so the fix is in Conan
+  Center: widen the range to `<2`, or add tre 0.9.0 built from its release tarball (pre-generated `configure`,
+  no `autoreconf`, no gettext). Until then the `[replace_tool_requires]` override stays.
 
 Candidate, not yet offered: 8959d9e, "Create the venv with current mise; README build and index fixes".
 It applies cleanly to upstream `master` (63645a7) on its own, and fixes the scripted setup for anyone on current
