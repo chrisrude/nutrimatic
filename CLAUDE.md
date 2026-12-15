@@ -86,9 +86,9 @@ After merging, the maintainer asked whether newer dependencies could replace the
 ### Conan Center PR: tre, `gettext/[>=0.21 <2]`
 
 [#31749](https://github.com/conan-io/conan-center-index/pull/31749), opened 2026-12-15 by Chris from his fork
-(`~/conan-center-index`), with a comment on #29681 naming tre. CLA check green; CI is waiting for a team member
-to approve the run (first-time contributor). Once it merges, drop the gettext `[replace_tool_requires]` from
-`dev_setup.py`.
+(`~/conan-center-index`), with a comment on #29681 naming tre, and linked from a comment on our upstream #25 so
+the maintainer can follow it. CLA check green; CI is waiting for a team member to approve the run (first-time
+contributor). Once it merges, the gettext `[replace_tool_requires]` in `dev_setup.py` can go.
 
 The one-line recipe change in `recipes/tre/all/conanfile.py`. Conan Center has already accepted the same change for
 pulseaudio: [#31355](https://github.com/conan-io/conan-center-index/pull/31355) first pinned `gettext/1.0`,
@@ -114,6 +114,10 @@ mise (no venv is created, so the pkg-config step fails). To offer it: `git switc
 cherry-pick 8959d9e`, push, and open the PR, saying it is independent of #24 and #25 but was tested together
 with them. The same cherry-pick onto GitHub's `master` would publish it there without waiting on upstream.
 
-- [ ] [ME] Once #24 and #25 are handled upstream, decide whether to offer more: 8959d9e as a third PR, and
+- [ ] Follow-ups that wait on others (check at the start of a session here): when Conan Center #31749 merges,
+  drop the gettext override from `dev_setup.py` (check that `conan install` without it resolves gettext 1.0 and
+  builds); if the upstream maintainer asks for the openfst 1.8.4 PR, make it from the list under "openfst"
+  above, with a full build, `test-expr` and the index steps.
+- [ ] [ME] Now that #24 and #25 are merged upstream, decide whether to offer more: 8959d9e as a third PR, and
   any of `UPSTREAM-BUGS.md`'s fixes -- pass: each is opened (and added to the table) or dropped here with the
   reason; unblocks: upstream users on current mise, and agent work on upstream bug fixes
