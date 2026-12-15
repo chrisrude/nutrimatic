@@ -4,15 +4,36 @@ A fork of [PuzzleTechHub/nutrimatic](https://github.com/PuzzleTechHub/nutrimatic
 published as [chrisrude/nutrimatic](https://github.com/chrisrude/nutrimatic). `README.md` is upstream's: keep
 fork notes here, not there.
 
+## Purpose
+
+- **Keep Nutrimatic building** on current toolchains (GCC 15, glibc 2.43, current mise).
+- **Serve Brontitall** (src's `puzzle/brontitall/`). Its pattern helper links the parser from
+  `~/nutrimatic/build`, and its goldens come from `find-expr` at d3dbf95.
+- **Stage fixes to offer upstream.** For now that's the build fixes (#24, #25 and the candidate below). Later,
+  if upstream responds well to those, it may include some of the upstream bugs that Brontitall found. Their
+  plan is src's `puzzle/brontitall/docs/living/UPSTREAM-BUGS.md`, with each entry's "Fix in upstream". Don't
+  start on those until Chris asks.
+
 ## Workflow
 
-Agents push `agent/<topic>` branches to the handoff repo (`origin`); Chris reviews and lands them on `main`,
-pushes to GitHub (`master`), and opens upstream PRs for selected changes himself. The agent VM has no GitHub
-credentials: read GitHub through its public API (`curl https://api.github.com/repos/...`), don't push there.
+- **`main` is ours,** for agents and Brontitall. It can carry fork-only things, such as this file, without
+  upstream's approval, and it isn't pushed to GitHub.
+- **Landing:** agents push `agent/<topic>` branches to the handoff repo (`origin`), and Chris reviews them and
+  lands them on `main` with the usual machinery.
+- **GitHub's `master`** (chrisrude/nutrimatic) is the public fork: upstream's `master` plus what Chris chooses to
+  publish. He keeps it in his own checkout and moves changes into it from `main` by cherry-pick, not merge.
+- **Upstream PRs** go from their own branches cut from upstream `master`, which Chris pushes to his GitHub fork
+  and submits himself. So each upstream-worthy change should stand on its own: one commit (or a few) per topic,
+  not mixed with fork-only edits like this file.
+- **GitHub access:** the agent VM has none. Read GitHub through its public API (`curl
+  https://api.github.com/repos/...`); don't push there.
 
-An upstream PR is a branch cut from upstream `master` with the change cherry-picked onto it, so each change
-should stand on its own: one commit (or a few) per upstream-worthy topic, not mixed with fork-only edits like
-this file.
+**What `main` may carry:**
+- Build, tooling and docs changes: freely.
+- A change to what the search or the parser does (fixing one of `UPSTREAM-BUGS.md`'s bugs, say): this changes
+  what Brontitall's helper compiles and what `find-expr` prints. It lands on `main` only together with a
+  Brontitall branch that remakes the affected goldens (src's `puzzle/brontitall/docs/timeline/PROJECT-PLAN.md`,
+  "The agents' setup"). Until then it waits on its branch, or goes upstream.
 
 ## Build and test
 
@@ -42,7 +63,8 @@ Candidate, not yet offered: 8959d9e, "Create the venv with current mise; README 
 It applies cleanly to upstream `master` (63645a7) on its own, and fixes the scripted setup for anyone on current
 mise (no venv is created, so the pkg-config step fails). To offer it: `git switch -c mise-venv 63645a7 && git
 cherry-pick 8959d9e`, push, and open the PR, saying it is independent of #24 and #25 but was tested together
-with them.
+with them. The same cherry-pick onto GitHub's `master` would publish it there without waiting on upstream.
 
-- [ ] [ME] Once #24 and #25 are handled upstream, decide whether to offer 8959d9e as a third PR -- pass: it is
-  opened (and added to the table) or dropped here with the reason; unblocks: upstream users on current mise
+- [ ] [ME] Once #24 and #25 are handled upstream, decide whether to offer more: 8959d9e as a third PR, and
+  any of `UPSTREAM-BUGS.md`'s fixes -- pass: each is opened (and added to the table) or dropped here with the
+  reason; unblocks: upstream users on current mise, and agent work on upstream bug fixes
