@@ -85,6 +85,11 @@ After merging, the maintainer asked whether newer dependencies could replace the
 
 ### Conan Center PR: tre, `gettext/[>=0.21 <2]`
 
+[#31749](https://github.com/conan-io/conan-center-index/pull/31749), opened 2026-12-15 by Chris from his fork
+(`~/conan-center-index`), with a comment on #29681 naming tre. CLA check green; CI is waiting for a team member
+to approve the run (first-time contributor). Once it merges, drop the gettext `[replace_tool_requires]` from
+`dev_setup.py`.
+
 The one-line recipe change in `recipes/tre/all/conanfile.py`. Conan Center has already accepted the same change for
 pulseaudio: [#31355](https://github.com/conan-io/conan-center-index/pull/31355) first pinned `gettext/1.0`,
 and the Conan team's reviewer (jcar87) asked for `[>=0.21 <2]` instead, then merged it the same day. The
@@ -109,10 +114,6 @@ mise (no venv is created, so the pkg-config step fails). To offer it: `git switc
 cherry-pick 8959d9e`, push, and open the PR, saying it is independent of #24 and #25 but was tested together
 with them. The same cherry-pick onto GitHub's `master` would publish it there without waiting on upstream.
 
-- [ ] [ME] Open the Conan Center tre PR ("Conan Center PR" above): sign the CLA, optionally comment on #29681
-  that tre needs this too, then PR the one-line change from a `package/tre-gettext` branch in your fork --
-  pass: the PR is open and its link is in the section above; unblocks: dropping the `[replace_tool_requires]`
-  gettext override from `dev_setup.py` once it merges
 - [ ] [ME] Once #24 and #25 are handled upstream, decide whether to offer more: 8959d9e as a third PR, and
   any of `UPSTREAM-BUGS.md`'s fixes -- pass: each is opened (and added to the table) or dropped here with the
   reason; unblocks: upstream users on current mise, and agent work on upstream bug fixes
