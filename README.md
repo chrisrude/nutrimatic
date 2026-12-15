@@ -17,6 +17,11 @@
 
 4. Then run `conan build .` which will leave binaries in `build/`
 
+   This needs mise
+   [activated in your shell](https://mise.jdx.dev/getting-started.html#activate-mise),
+   which puts the local Conan on your `PATH` and points it at `conan.tmp/`.
+   Otherwise, run `mise exec -- conan build .` instead.
+
 ### Build from source (the hard manual way)
 
 (The scripted path above is easier! But maybe that's too magical,
@@ -77,11 +82,12 @@ To actually use Nutrimatic, you will need to build an index from Wikipedia.
 3. Index the text (this generates ~100GB of data, and also takes hours!):
 
      ```
-     find text -type f | split -n l/8 - shard.
+     find text -type f > files.txt
+     split -n l/8 files.txt shard.
      for s in shard.*; do
        xargs cat < $s | build/make-index wikipedia-${s#shard.} &
      done; wait
-     rm shard.*
+     rm shard.* files.txt
      ```
 
    This splits the input into 8 shards and indexes them in parallel

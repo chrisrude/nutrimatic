@@ -111,4 +111,4 @@ print(f"\n😎 Setup complete, build with: conan build .")
 env = os.environ
 if not env.get("MISE_SHELL") and "mise/shims" not in env.get("PATH", ""):
     print("⚠️  Mise isn't shell activated! (mise.jdx.dev/getting-started.html)")
-    print("   Build commands may not work as a result.")
+    print("   Build with 'mise exec -- conan build .' instead, or activate it.")
