@@ -9,10 +9,10 @@ fork notes here, not there.
 - **Keep Nutrimatic building** on current toolchains (GCC 15, glibc 2.43, current mise).
 - **Serve Brontitall** (src's `puzzle/brontitall/`). Its pattern helper links the parser from
   `~/nutrimatic/build`, and its goldens come from `find-expr` at d3dbf95.
-- **Stage fixes to offer upstream.** For now that's the build fixes (#24, #25 and the candidate below). Later,
-  if upstream responds well to those, it may include some of the upstream bugs that Brontitall found. Their
-  plan is src's `puzzle/brontitall/docs/living/UPSTREAM-BUGS.md`, with each entry's "Fix in upstream". Don't
-  start on those until Chris asks.
+- **Stage fixes to offer upstream.** For now that's the build fixes (#24, #25, #28 and the two ready ones below).
+  Later, if upstream responds well to those, it may include some of the upstream bugs that Brontitall found. Their
+  plan is src's `puzzle/brontitall/docs/living/UPSTREAM-BUGS.md`, with each entry's "Fix in upstream". Don't start
+  on those until Chris asks.
 
 ## Workflow
 
@@ -51,7 +51,8 @@ There is no test suite. Test with:
   then `find-expr <index> <expr>` (try a word, an anagram `<eat>` and a pattern `nutri.*`).
 
 Last verified 2026-12-15 at 9bbab58 (openfst 1.8.4; `main`'s 52e3a5e differs only in this file): setup, a
-warning-free build, `test-expr` and the index steps all pass.
+warning-free build, `test-expr` and the index steps all pass. On 2026-12-16 the same passed for upstream
+`master` 155eed9 plus the two ready PR branches (see "Upstream `master` after #28" below).
 
 ## Upstream PRs
 
@@ -59,7 +60,15 @@ warning-free build, `test-expr` and the index steps all pass.
 |----|--------------------|--------|--------|
 | [#24](https://github.com/PuzzleTechHub/nutrimatic/pull/24) | `gcc15` (ab77dd3) | Support compilation under GCC 15 | merged 2026-12-15 |
 | [#25](https://github.com/PuzzleTechHub/nutrimatic/pull/25) | `glibc-2.43` (457d6b0) | Use gettext 1.0 under glibc 2.43 | merged 2026-12-15 |
-| [#28](https://github.com/PuzzleTechHub/nutrimatic/pull/28) | `openfst-184` (5e8a6a0) | Update openfst to 1.8.4 | open, no review yet (2026-12-16) |
+| [#28](https://github.com/PuzzleTechHub/nutrimatic/pull/28) | `openfst-184` (5e8a6a0) | Update openfst to 1.8.4 | merged 2026-12-16 |
+| — | `mise-venv` (e93d5c4 + 086bb55) | Create the venv with current mise | ready, not opened |
+| — | `drop-gettext-override` (4dcfc2c) | Revert #25's gettext override (Conan Center fixed tre) | ready, not opened |
+
+The last two are handoff branches `agent/<name>` on upstream `master` 155eed9 (after #28): `mise-venv` is two
+commits, which Chris squashes when he cherry-picks it (the second drops `python.uv_venv_auto`, see the mise
+table below), and `drop-gettext-override` is one. The commit messages are the PR bodies.
+They're independent of each other, but the override revert was tested only with the venv fix, since current
+mise can't run setup without it.
 
 After merging, the maintainer asked whether newer dependencies could replace the two workarounds (findings of
 2026-12-15, from sources and Conan Center's recipes; nothing new built):
@@ -87,14 +96,19 @@ After merging, the maintainer asked whether newer dependencies could replace the
   calling itself 0.8.0), and its recipe pins `gettext/[>=0.21 <1]`, which resolves to 0.26: gettext itself
   then fails to compile under glibc 2.43. tre asks only for gettext 0.17's macros, so the fix is in Conan
   Center: widen the range to `<2`, or add tre 0.9.0 built from its release tarball (pre-generated `configure`,
-  no `autoreconf`, no gettext). Until then the `[replace_tool_requires]` override stays.
+  no `autoreconf`, no gettext). Done: Conan Center #31749 (below) widened the range, and
+  `agent/drop-gettext-override` reverts the override.
 
 ### Conan Center PR: tre, `gettext/[>=0.21 <2]`
 
 [#31749](https://github.com/conan-io/conan-center-index/pull/31749), opened 2026-12-15 by Chris from his fork
 (`~/conan-center-index`), with a comment on #29681 naming tre, and linked from a comment on our upstream #25 so
-the maintainer can follow it. CLA check green; CI is waiting for a team member to approve the run (first-time
-contributor). Once it merges, the gettext `[replace_tool_requires]` in `dev_setup.py` can go.
+the maintainer can follow it. Merged 2026-12-16 (10:23 UTC), published as tre `cci.20230717` recipe revision
+`db61acd5` (09:43 UTC; `https://center2.conan.io/v2/conans/tre/cci.20230717/_/_/latest` returns it). A fresh
+`conan install` now resolves `gettext/[>=0.21 <2]` to 1.0 with no override. One caveat from that day: a
+`conan install` at about 20:04 UTC still got the previous revision (1b4e18fd, `<1`), though the revision
+list already showed db61acd5. A rerun minutes later got db61acd5. The `latest` endpoint is cached by a CDN
+(`max-age=300`), so a stale answer is possible right after a change; rerun before concluding the fix is missing.
 
 The one-line recipe change in `recipes/tre/all/conanfile.py`. Conan Center has already accepted the same change for
 pulseaudio: [#31355](https://github.com/conan-io/conan-center-index/pull/31355) first pinned `gettext/1.0`,
@@ -114,21 +128,52 @@ Tested 2026-12-15: `conan create recipes/tre/all/conanfile.py --version=cci.2023
 tre built, and `test_package` passed. With the current recipe, `conan graph info` resolves gettext 0.26, which
 has no binary for GCC 15.
 
-Candidate, not yet offered: 8959d9e, "Create the venv with current mise; README build and index fixes".
-It applies cleanly to upstream `master` (63645a7) on its own, and fixes the scripted setup for anyone on current
-mise (no venv is created, so the pkg-config step fails). To offer it: `git switch -c mise-venv 63645a7 && git
-cherry-pick 8959d9e`, push, and open the PR, saying it is independent of #24 and #25 but was tested together
-with them. The same cherry-pick onto GitHub's `master` would publish it there without waiting on upstream.
+### Upstream `master` after #28 (155eed9), checked 2026-12-16
 
-- [ ] Follow-ups that wait on others (check at the start of a session here): when Conan Center #31749 merges,
-  drop the gettext override from `dev_setup.py` (check that `conan install` without it resolves gettext 1.0 and
-  builds). When #28 is merged or gets review, update its row in the table above.
+On Ubuntu 26.04 (GCC 15.2, glibc 2.43, mise 2026.12), from fresh clones:
+
+- **As it is:** `./dev_setup.py` fails. Mise creates no `venv.tmp`, so pip installs into mise's own Python 3.14,
+  and the pkg-config symlink step raises `FileNotFoundError: .../venv.tmp/bin/pykg-config.py`.
+- **With the mise venv fix (`mise-venv`):** setup succeeds and the build has no warnings. `test-expr` passes,
+  and the index steps work, with the same `find-expr` output as `~/nutrimatic/build`.
+- **With that and the override reverted (`drop-gettext-override`):** the same, and the profile has no
+  `[replace_tool_requires]`. Conan takes tre db61acd5 and builds gettext 1.0 from source.
+
+**Which mise versions create the venv**, tested 2026-12-16 with real mise release binaries (Linux x64). Each ran
+`mise install` and `mise exec -- python3` in a fresh project, with the Python 3.14 install already present.
+The configs are upstream's before 63645a7 (A), upstream's now (B), `mise-venv` e93d5c4 (C), and C without
+`python.uv_venv_auto` (D):
+
+| mise | A: `virtualenv=` + `python_venv_auto_create` | B: `virtualenv=` + `uv_venv_auto` | C | D |
+|------|-----|-----|-----|-----|
+| < 2024.5.16 | no (reads only `.mise.toml`) | no | no | no (yes as `.mise.toml`) |
+| 2024.5.16 – 2024.10.1 | yes | no; parse error in 2024.5–2024.7 | like B, parse error in 2024.5–2024.7; then yes | yes |
+| 2024.10.2 – 2026.2.1 | yes | TOML parse error: install and exec fail | parse error | yes |
+| 2026.2.2 – 2026.12.10 | yes to 2026.2.23, then no (setting removed) | no | yes | yes |
+
+- B never creates `venv.tmp`. It only activates one that already exists, which is why existing checkouts
+  still work. `python.uv_venv_auto` needs a `uv.lock`, so it does nothing here, and the string
+  `"create|source"` parses only from 2026.2.2. The `virtualenv` tool option is removed in mise 2027.7.0.
+- D worked on the last release of every month from 2024.5 to 2026.12 and on every bisect point, so it covers every
+  version where A or B ever worked, and more. C inherits B's parse errors (2024.5–2024.7 and 2024.10.2 – 2026.2.1),
+  so `mise-venv`'s second commit, 086bb55, makes it D.
+- Not tested: whether old mise versions can install Python 3.14 themselves; macOS.
+
+`mise-venv` is 8959d9e's `mise.toml` part, plus dropping `python.uv_venv_auto`. Its other parts aren't offered: the
+closing hint to use `mise exec -- conan build .`, and the README's `split` fix for coreutils older than 9.4. They
+could be a later PR.
+
+- [ ] Follow-ups that wait on others (check at the start of a session here): when the `mise-venv` and
+  `drop-gettext-override` PRs are opened, merged or reviewed, update their rows in the table above.
 - [x] [ME] Open the openfst 1.8.4 PR upstream. Done 2026-12-16: #28.
-- [ ] [ME] `main` now carries openfst 1.8.4, but `~/nutrimatic` is still at 4c77814 with 1.8.2 in its
-  `conan.tmp`: pull it, then rerun `./dev_setup.py` and `mise exec -- conan build .` there before
+- [ ] [ME] `main` now carries openfst 1.8.4. `~/nutrimatic` has been pulled (c5c0b4f, as of 2026-12-16), but its
+  `build/` and `conan.tmp` are still on 1.8.2: rerun `./dev_setup.py` and `mise exec -- conan build .` there before
   Brontitall's next build (the goldens don't change: all 450 were byte-identical with 1.8.4) -- pass:
   `~/nutrimatic/build/dep-info/openfst.pc` says `Version: 1.8.4`; unblocks: Brontitall building against the
   same openfst as upstream
-- [ ] [ME] Now that #24 and #25 are merged upstream, decide whether to offer more: 8959d9e as a third PR, and
-  any of `UPSTREAM-BUGS.md`'s fixes -- pass: each is opened (and added to the table) or dropped here with the
-  reason; unblocks: upstream users on current mise, and agent work on upstream bug fixes
+- [ ] [ME] Open the two prepared PRs: push handoff `agent/mise-venv` (e93d5c4 + 086bb55, squashed into one) to
+  GitHub as `mise-venv` and `agent/drop-gettext-override` (4dcfc2c) as `drop-gettext-override`, and open each
+  against upstream `master` with its commit message as the body -- pass: both are in the table with PR numbers;
+  unblocks: a fresh upstream clone setting up on current mise with no gettext workaround
+- [ ] [ME] Decide whether to offer any of `UPSTREAM-BUGS.md`'s fixes upstream -- pass: each is opened (and added
+  to the table) or dropped here with the reason; unblocks: agent work on upstream bug fixes
