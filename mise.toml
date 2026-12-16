@@ -7,7 +7,6 @@ python = "3.14"
 
 [settings]
 experimental = true
-python.uv_venv_auto = "create|source"
 
 [tasks.setup]
 run = "./dev_setup.py"
