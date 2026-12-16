@@ -146,7 +146,7 @@ The configs are upstream's before 63645a7 (A), upstream's now (B), `mise-venv` e
 | mise | A: `virtualenv=` + `python_venv_auto_create` | B: `virtualenv=` + `uv_venv_auto` | C | D |
 |------|-----|-----|-----|-----|
 | < 2024.5.16 | no (reads only `.mise.toml`) | no | no | no (yes as `.mise.toml`) |
-| 2024.5.16 – 2024.10.1 | yes | no; parse error in 2024.5–2024.7 | yes | yes |
+| 2024.5.16 – 2024.10.1 | yes | no; parse error in 2024.5–2024.7 | like B, parse error in 2024.5–2024.7; then yes | yes |
 | 2024.10.2 – 2026.2.1 | yes | TOML parse error: install and exec fail | parse error | yes |
 | 2026.2.2 – 2026.12.10 | yes to 2026.2.23, then no (setting removed) | no | yes | yes |
 
@@ -154,7 +154,7 @@ The configs are upstream's before 63645a7 (A), upstream's now (B), `mise-venv` e
   still work. `python.uv_venv_auto` needs a `uv.lock`, so it does nothing here, and the string
   `"create|source"` parses only from 2026.2.2. The `virtualenv` tool option is removed in mise 2027.7.0.
 - D worked on the last release of every month from 2024.5 to 2026.12 and on every bisect point, so it
-  covers every version where A or B ever worked, and more. C inherits B's parse error for 2024.10.2 – 2026.2.1.
+  covers every version where A or B ever worked, and more. C inherits B's parse errors (2024.5–2024.7 and 2024.10.2 – 2026.2.1).
 - Not tested: whether old mise versions can install Python 3.14 themselves; macOS.
 
 `mise-venv` is only 8959d9e's `mise.toml` part. Its other parts aren't offered: the closing hint to use `mise
