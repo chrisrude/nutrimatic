@@ -138,6 +138,25 @@ On Ubuntu 26.04 (GCC 15.2, glibc 2.43, mise 2026.12), from fresh clones:
 - **With that and the override reverted (`drop-gettext-override`):** the same, and the profile has no
   `[replace_tool_requires]`. Conan takes tre db61acd5 and builds gettext 1.0 from source.
 
+**Which mise versions create the venv**, tested 2026-12-16 with real mise release binaries (Linux x64). Each ran
+`mise install` and `mise exec -- python3` in a fresh project, with the Python 3.14 install already present.
+The configs are upstream's before 63645a7 (A), upstream's now (B), `mise-venv` e93d5c4 (C), and C without
+`python.uv_venv_auto` (D):
+
+| mise | A: `virtualenv=` + `python_venv_auto_create` | B: `virtualenv=` + `uv_venv_auto` | C | D |
+|------|-----|-----|-----|-----|
+| < 2024.5.16 | no (reads only `.mise.toml`) | no | no | no (yes as `.mise.toml`) |
+| 2024.5.16 – 2024.10.1 | yes | no; parse error in 2024.5–2024.7 | yes | yes |
+| 2024.10.2 – 2026.2.1 | yes | TOML parse error: install and exec fail | parse error | yes |
+| 2026.2.2 – 2026.12.10 | yes to 2026.2.23, then no (setting removed) | no | yes | yes |
+
+- B never creates `venv.tmp`. It only activates one that already exists, which is why existing checkouts
+  still work. `python.uv_venv_auto` needs a `uv.lock`, so it does nothing here, and the string
+  `"create|source"` parses only from 2026.2.2. The `virtualenv` tool option is removed in mise 2027.7.0.
+- D worked on the last release of every month from 2024.5 to 2026.12 and on every bisect point, so it
+  covers every version where A or B ever worked, and more. C inherits B's parse error for 2024.10.2 – 2026.2.1.
+- Not tested: whether old mise versions can install Python 3.14 themselves; macOS.
+
 `mise-venv` is only 8959d9e's `mise.toml` part. Its other parts aren't offered: the closing hint to use `mise
 exec -- conan build .`, and the README's `split` fix for coreutils older than 9.4. They could be a later PR.
 
