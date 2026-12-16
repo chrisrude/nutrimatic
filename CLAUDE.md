@@ -50,8 +50,8 @@ There is no test suite. Test with:
 - The README's "To build an index" steps on a few small text files: `make-index` per shard, `merge-indexes`,
   then `find-expr <index> <expr>` (try a word, an anagram `<eat>` and a pattern `nutri.*`).
 
-Last verified 2026-12-15 on `agent/openfst-bump` (openfst 1.8.4): setup, a warning-free build, `test-expr`
-and the index steps all pass.
+Last verified 2026-12-15 at 9bbab58 (openfst 1.8.4; `main`'s 52e3a5e differs only in this file): setup, a
+warning-free build, `test-expr` and the index steps all pass.
 
 ## Upstream PRs
 
@@ -59,14 +59,15 @@ and the index steps all pass.
 |----|--------------------|--------|--------|
 | [#24](https://github.com/PuzzleTechHub/nutrimatic/pull/24) | `gcc15` (ab77dd3) | Support compilation under GCC 15 | merged 2026-12-15 |
 | [#25](https://github.com/PuzzleTechHub/nutrimatic/pull/25) | `glibc-2.43` (457d6b0) | Use gettext 1.0 under glibc 2.43 | merged 2026-12-15 |
+| [#28](https://github.com/PuzzleTechHub/nutrimatic/pull/28) | `openfst-184` (5e8a6a0) | Update openfst to 1.8.4 | open, no review yet (2026-12-16) |
 
 After merging, the maintainer asked whether newer dependencies could replace the two workarounds (findings of
 2026-12-15, from sources and Conan Center's recipes; nothing new built):
 
 - **openfst:** yes. `openfst/1.8.4` (on Conan Center) fixes the unused-template errors GCC 15 rejects
   (`fst.h:691-692`, `bi-table.h:328`; fixed in release commit google-research/openfst 584122a). The maintainer
-  asked for the PR. It's the first commit of branch `agent/openfst-bump`, "Update openfst to 1.8.4 and drop
-  the flags 1.8.2 needed" (the commit message has the details and the tests). It drops `-Wno-template-body`
+  asked for the PR, and it's #28 (5e8a6a0, cut from upstream `master`; the same change as 9bbab58 here, whose
+  commit message has the details and the tests). Both are on `main`. It drops `-Wno-template-body`
   (both places) and `-Wno-missing-template-keyword`. The other suppressions stay:
   - `-Wno-dangling-pointer`: GCC 13 and 14 warn in 1.8.4's `bi-table.h:166` at -O3. GCC 12 and 15 don't.
   - `-Wno-ignored-qualifiers`, `-Wno-sign-compare`, `-Wno-overloaded-virtual`, `-Wno-unused-parameter`, and
@@ -121,13 +122,13 @@ with them. The same cherry-pick onto GitHub's `master` would publish it there wi
 
 - [ ] Follow-ups that wait on others (check at the start of a session here): when Conan Center #31749 merges,
   drop the gettext override from `dev_setup.py` (check that `conan install` without it resolves gettext 1.0 and
-  builds).
-- [ ] [ME] Open the openfst 1.8.4 PR upstream: `git switch -c openfst-1.8.4 03cd5ad` (upstream `master`), then
-  cherry-pick the first commit of `agent/openfst-bump` (it applies cleanly with the same diff). Push it to
-  your fork and open the PR from the draft in that session's report. Then add the PR to the table above. Once
-  the branch lands on `main`, rerun `./dev_setup.py` in `~/nutrimatic` before Brontitall's next build, so its
-  `conan.tmp` has openfst 1.8.4 -- pass: PR open and in the table; `~/nutrimatic/build/dep-info/openfst.pc`
-  says 1.8.4; unblocks: dropping the GCC 15 workaround upstream
+  builds). When #28 is merged or gets review, update its row in the table above.
+- [x] [ME] Open the openfst 1.8.4 PR upstream. Done 2026-12-16: #28.
+- [ ] [ME] `main` now carries openfst 1.8.4, but `~/nutrimatic` is still at 4c77814 with 1.8.2 in its
+  `conan.tmp`: pull it, then rerun `./dev_setup.py` and `mise exec -- conan build .` there before
+  Brontitall's next build (the goldens don't change: all 450 were byte-identical with 1.8.4) -- pass:
+  `~/nutrimatic/build/dep-info/openfst.pc` says `Version: 1.8.4`; unblocks: Brontitall building against the
+  same openfst as upstream
 - [ ] [ME] Now that #24 and #25 are merged upstream, decide whether to offer more: 8959d9e as a third PR, and
   any of `UPSTREAM-BUGS.md`'s fixes -- pass: each is opened (and added to the table) or dropped here with the
   reason; unblocks: upstream users on current mise, and agent work on upstream bug fixes
