@@ -61,12 +61,12 @@ warning-free build, `test-expr` and the index steps all pass. On 2026-12-16 the 
 | [#24](https://github.com/PuzzleTechHub/nutrimatic/pull/24) | `gcc15` (ab77dd3) | Support compilation under GCC 15 | merged 2026-12-15 |
 | [#25](https://github.com/PuzzleTechHub/nutrimatic/pull/25) | `glibc-2.43` (457d6b0) | Use gettext 1.0 under glibc 2.43 | merged 2026-12-15 |
 | [#28](https://github.com/PuzzleTechHub/nutrimatic/pull/28) | `openfst-184` (5e8a6a0) | Update openfst to 1.8.4 | merged 2026-12-16 |
-| — | `mise-venv` (e93d5c4 + 086bb55) | Create the venv with current mise | ready, not opened |
+| — | `mise-venv` (e93d5c4, 086bb55, df0082e) | Create the venv with current mise | ready, not opened |
 | — | `drop-gettext-override` (4dcfc2c) | Revert #25's gettext override (Conan Center fixed tre) | ready, not opened |
 
-The last two are handoff branches `agent/<name>` on upstream `master` 155eed9 (after #28): `mise-venv` is two
-commits, which Chris squashes when he cherry-picks it (the second drops `python.uv_venv_auto`, see the mise
-table below), and `drop-gettext-override` is one. The commit messages are the PR bodies.
+The last two are handoff branches `agent/<name>` on upstream `master` 155eed9 (after #28): `mise-venv` is three
+commits, which Chris squashes when he cherry-picks it (the second drops `python.uv_venv_auto`, the third runs
+`ensurepip`; see the mise notes below), and `drop-gettext-override` is one. The commit messages are the PR bodies.
 They're independent of each other, but the override revert was tested only with the venv fix, since current
 mise can't run setup without it.
 
@@ -158,10 +158,19 @@ The configs are upstream's before 63645a7 (A), upstream's now (B), `mise-venv` e
   version where A or B ever worked, and more. C inherits B's parse errors (2024.5–2024.7 and 2024.10.2 – 2026.2.1),
   so `mise-venv`'s second commit, 086bb55, makes it D.
 - Not tested: whether old mise versions can install Python 3.14 themselves; macOS.
+- The shell hook (`mise activate`, which runs `mise hook-env` at each prompt) loads the same environment as
+  `mise exec`, so it creates the venv on `cd` wherever the table says yes. Tested with 2026.12.6: A and B
+  don't, C and D do.
+- **With uv on `PATH`**, mise 2024.10 and later create `_.python.venv` with `uv venv`, which has no pip, so
+  `dev_setup.py`'s pip install fails ("No module named pip"). A's `virtualenv` option always used Python's
+  `venv`, with pip. The mise-side fixes each break older mise: `uv_create_args = ["--seed"]` doesn't parse
+  before 2024.12, and `python.venv_stdlib = true` doesn't parse before 2024.8 (monthly sweep, uv 0.13.17). So
+  `mise-venv`'s third commit, df0082e, runs `python3 -m ensurepip` before the pip install instead. It was tested
+  in full with uv: setup, build, `test-expr` and the index steps.
 
-`mise-venv` is 8959d9e's `mise.toml` part, plus dropping `python.uv_venv_auto`. Its other parts aren't offered: the
-closing hint to use `mise exec -- conan build .`, and the README's `split` fix for coreutils older than 9.4. They
-could be a later PR.
+`mise-venv` is 8959d9e's `mise.toml` part, plus dropping `python.uv_venv_auto` and running `ensurepip`. Its other
+parts aren't offered: the closing hint to use `mise exec -- conan build .`, and the README's `split` fix for
+coreutils older than 9.4. They could be a later PR.
 
 - [ ] Follow-ups that wait on others (check at the start of a session here): when the `mise-venv` and
   `drop-gettext-override` PRs are opened, merged or reviewed, update their rows in the table above.
@@ -171,8 +180,8 @@ could be a later PR.
   Brontitall's next build (the goldens don't change: all 450 were byte-identical with 1.8.4) -- pass:
   `~/nutrimatic/build/dep-info/openfst.pc` says `Version: 1.8.4`; unblocks: Brontitall building against the
   same openfst as upstream
-- [ ] [ME] Open the two prepared PRs: push handoff `agent/mise-venv` (e93d5c4 + 086bb55, squashed into one) to
-  GitHub as `mise-venv` and `agent/drop-gettext-override` (4dcfc2c) as `drop-gettext-override`, and open each
+- [ ] [ME] Open the two prepared PRs: push handoff `agent/mise-venv` (e93d5c4, 086bb55, df0082e, squashed into one)
+  to GitHub as `mise-venv` and `agent/drop-gettext-override` (4dcfc2c) as `drop-gettext-override`, and open each
   against upstream `master` with its commit message as the body -- pass: both are in the table with PR numbers;
   unblocks: a fresh upstream clone setting up on current mise with no gettext workaround
 - [ ] [ME] Decide whether to offer any of `UPSTREAM-BUGS.md`'s fixes upstream -- pass: each is opened (and added
