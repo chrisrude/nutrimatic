@@ -47,7 +47,9 @@ On Ubuntu 26.04 (GCC 15.2, glibc 2.43, mise 2026.12), from a fresh clone:
 dependency lookups ("Dependency openfst found: YES 1.8.2 (cached)"). The build then looks for headers in the old
 package, which `dev_setup.py`'s cache cleanup may have removed ("fst/mutable-fst.h: No such file or
 directory"). `./dev_setup.py` regenerates `build/dep-info` from Conan's cache, so this costs no dependency
-rebuild. Seen 2026-12-16, rebuilding `~/nutrimatic` from openfst 1.8.2 to 1.8.4.
+rebuild. Seen 2026-12-16, rebuilding `~/nutrimatic` from openfst 1.8.2 to 1.8.4. Upstream users pulling #28
+into an existing checkout hit the same, so Chris described it and the fix in a comment on #28. A fix upstream
+(a README note, or making the build recheck dependencies) is a candidate PR, not yet tried.
 
 There is no test suite. Test with:
 
@@ -77,7 +79,7 @@ below).
 the same tree as handoff 4dcfc2c, so those two handoff branches are superseded. They're independent of each
 other, but the override revert was tested only with the venv fix, since current mise can't run setup without it.
 Conan Center's CI for #31749 built tre db61acd5 and passed its `test_package` on Linux GCC 13, macOS Apple clang
-17 and Windows MSVC 19.4 (all `shared=True`).
+17 and Windows MSVC 19.4 (all `shared=True`). #29's body says so, and says the revert was tested together with #30.
 
 After merging, the maintainer asked whether newer dependencies could replace the two workarounds (findings of
 2026-12-15, from sources and Conan Center's recipes; nothing new built):
@@ -188,5 +190,6 @@ coreutils older than 9.4. They could be a later PR.
   `build/` removed, setup and build rerun, and meson found openfst 1.8.4. `test-expr` and the index steps pass.
   Brontitall's goldens don't change: all 450 were byte-identical with 1.8.4.
 - [x] [ME] Open the two prepared PRs. Done 2026-12-16: #29 and #30.
-- [ ] [ME] Decide whether to offer any of `UPSTREAM-BUGS.md`'s fixes upstream -- pass: each is opened (and added
-  to the table) or dropped here with the reason; unblocks: agent work on upstream bug fixes
+- [ ] [ME] Decide whether to offer more upstream: any of `UPSTREAM-BUGS.md`'s fixes, and a fix for the stale
+  `build/` after a dependency change ("Build and test" above) -- pass: each is opened (and added to the table) or
+  dropped here with the reason; unblocks: agent work on upstream bug fixes
