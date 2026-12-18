@@ -8,6 +8,10 @@
    ```
    sudo apt install build-essential curl pkg-config
    ```
+   or for Fedora:
+   ```
+   sudo dnf install gcc-c++ make perl
+   ```
 
 2. Install [mise-en-place](https://mise.jdx.dev/) as a tool installer:
    `curl https://mise.run | sh` (or see
