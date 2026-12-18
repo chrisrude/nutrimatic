@@ -71,8 +71,8 @@ below).
 | [#24](https://github.com/PuzzleTechHub/nutrimatic/pull/24) | `gcc15` (ab77dd3) | Support compilation under GCC 15 | merged 2026-12-15 |
 | [#25](https://github.com/PuzzleTechHub/nutrimatic/pull/25) | `glibc-2.43` (457d6b0) | Use gettext 1.0 under glibc 2.43 | merged 2026-12-15 |
 | [#28](https://github.com/PuzzleTechHub/nutrimatic/pull/28) | `openfst-184` (5e8a6a0) | Update openfst to 1.8.4 | merged 2026-12-16 |
-| [#29](https://github.com/PuzzleTechHub/nutrimatic/pull/29) | `drop-gettext-override` (533d2d0) | Drop the gettext override (Conan Center fixed tre) | open, no review yet (2026-12-16) |
-| [#30](https://github.com/PuzzleTechHub/nutrimatic/pull/30) | `mise-venv` (585e6f4) | Create the venv with current mise | open, no review yet (2026-12-16) |
+| [#29](https://github.com/PuzzleTechHub/nutrimatic/pull/29) | `drop-gettext-override` (533d2d0) | Drop the gettext override (Conan Center fixed tre) | merged 2026-12-17 |
+| [#30](https://github.com/PuzzleTechHub/nutrimatic/pull/30) | `mise-venv` (585e6f4) | Create the venv with current mise | merged 2026-12-17 |
 
 #29 and #30 were opened 2026-12-16, each one commit on upstream `master` 155eed9, and both are merged into `main`
 (4c44fef). 585e6f4 is handoff `agent/mise-venv`'s three commits squashed (same tree as df0082e), and 533d2d0 has
@@ -183,8 +183,8 @@ The configs are upstream's before 63645a7 (A), upstream's now (B), `mise-venv` e
 parts aren't offered: the closing hint to use `mise exec -- conan build .`, and the README's `split` fix for
 coreutils older than 9.4. They could be a later PR.
 
-- [ ] Follow-ups that wait on others (check at the start of a session here): when #29 or #30 is merged or gets
-  review, update its row in the table above.
+- [x] Follow-ups that wait on others: when #29 or #30 is merged or gets review, update its row in the table
+  above. Done 2026-12-18: both merged 2026-12-17, so every PR in the table is upstream.
 - [x] [ME] Open the openfst 1.8.4 PR upstream. Done 2026-12-16: #28.
 - [x] Rebuild `~/nutrimatic` with openfst 1.8.4. Done 2026-12-16 at 2b564f5 (`main` 4c44fef plus this file):
   `build/` removed, setup and build rerun, and meson found openfst 1.8.4. `test-expr` and the index steps pass.
