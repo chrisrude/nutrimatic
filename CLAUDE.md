@@ -6,7 +6,7 @@ fork notes here, not there.
 
 ## Purpose
 
-- **Keep Nutrimatic building** on current toolchains (GCC 15, glibc 2.43, current mise).
+- **Keep Nutrimatic building** on current toolchains (GCC 15 and 16, glibc 2.43, current mise).
 - **Serve Brontitall** (src's `puzzle/brontitall/`). Its pattern helper links the parser from
   `~/nutrimatic/build`, and its goldens come from `find-expr` at d3dbf95.
 - **Stage fixes to offer upstream.** For now that's the build fixes (#24, #25, #28, #29 and #30).
@@ -64,6 +64,37 @@ setup (no gettext override; Conan resolved gettext 1.0 for tre), a warning-free 
 index steps all pass. With uv installed, the same was tested on #30's branch (see "Upstream `master` after #28"
 below).
 
+### GCC 16 (Fedora 45), 2026-12-18
+
+Upstream `master` and our `main` both fail on Fedora 45 (GCC 16.2.1, mise 2026.12.11), before anything builds:
+`conan install` rejects `compiler.version=16`, since `dev_setup.py` pins Conan 2.16.1, whose settings stop at GCC
+15.1. GCC 16 is in Conan's settings from 2.30.0. Branch `agent/gcc16` has the fix as one upstream-ready commit
+(163d82e), with no Conan Center change needed:
+
+- **Conan 2.35.0.** From 2.30, Conan's MesonToolchain takes Meson's `default_library` from `package_type` (library
+  types only) rather than the `shared` option. Ours is `"application"`, so Meson's default, shared, applied, and
+  `find-anagrams` failed to link (`IndexReader` in `libindex.so`: "DSO missing from command line"). So 2.30+
+  can't come without the second change:
+- **`conanfile.py` sets `default_library` from `shared`** in a `generate()`, restoring the static libraries.
+
+A second commit (cb92cad) adds Fedora's packages to the README: `gcc-c++ make perl`. Fedora's `perl-interpreter`
+lacks `File::Compare`, which the Conan-built autoconf needs for tre's `autoreconf`. Chris hit that first; on
+his box, installing the system autoconf and automake pulled it in.
+
+Tested 2026-12-18:
+- Fedora 45 in a `podman` container with only `gcc-c++ make perl` and mise added: setup, a warning-free build,
+  `test-expr`, and the index steps. Run it as a non-root user (`--userns=keep-id --user`). As root in rootless
+  podman, Python's tarfile can't chown openfst's files to their unmapped uid (595065), so it skips their chmod
+  too, and `configure` isn't executable ("Permission denied", error 126).
+- Ubuntu 26.04 (GCC 15.2), fresh clone: the same, with no warnings.
+- The index steps on three small texts: the indexes and `find-expr` output are byte-identical across Fedora/GCC
+  16, Ubuntu with Conan 2.35 and `~/nutrimatic/build` (Conan 2.16.1). So `main` can carry the change without a
+  Brontitall branch.
+- Chris's Fedora machine (GCC 16.2.1, mise 2026.12.11), in his existing checkout with 163d82e's change: setup
+  and build pass. That also covers moving an existing `conan.tmp/` from Conan 2.16.1 to 2.35.
+- Not tested: `shared=True` (it would need `find-anagrams` and `find-phone-words` to
+  link `index_lib` too); clang; macOS.
+
 ## Upstream PRs
 
 | PR | Branch (chrisrude) | Change | Status |
@@ -71,8 +102,8 @@ below).
 | [#24](https://github.com/PuzzleTechHub/nutrimatic/pull/24) | `gcc15` (ab77dd3) | Support compilation under GCC 15 | merged 2026-12-15 |
 | [#25](https://github.com/PuzzleTechHub/nutrimatic/pull/25) | `glibc-2.43` (457d6b0) | Use gettext 1.0 under glibc 2.43 | merged 2026-12-15 |
 | [#28](https://github.com/PuzzleTechHub/nutrimatic/pull/28) | `openfst-184` (5e8a6a0) | Update openfst to 1.8.4 | merged 2026-12-16 |
-| [#29](https://github.com/PuzzleTechHub/nutrimatic/pull/29) | `drop-gettext-override` (533d2d0) | Drop the gettext override (Conan Center fixed tre) | open, no review yet (2026-12-16) |
-| [#30](https://github.com/PuzzleTechHub/nutrimatic/pull/30) | `mise-venv` (585e6f4) | Create the venv with current mise | open, no review yet (2026-12-16) |
+| [#29](https://github.com/PuzzleTechHub/nutrimatic/pull/29) | `drop-gettext-override` (533d2d0) | Drop the gettext override (Conan Center fixed tre) | merged 2026-12-17 |
+| [#30](https://github.com/PuzzleTechHub/nutrimatic/pull/30) | `mise-venv` (585e6f4) | Create the venv with current mise | merged 2026-12-17 |
 
 #29 and #30 were opened 2026-12-16, each one commit on upstream `master` 155eed9, and both are merged into `main`
 (4c44fef). 585e6f4 is handoff `agent/mise-venv`'s three commits squashed (same tree as df0082e), and 533d2d0 has
@@ -183,8 +214,8 @@ The configs are upstream's before 63645a7 (A), upstream's now (B), `mise-venv` e
 parts aren't offered: the closing hint to use `mise exec -- conan build .`, and the README's `split` fix for
 coreutils older than 9.4. They could be a later PR.
 
-- [ ] Follow-ups that wait on others (check at the start of a session here): when #29 or #30 is merged or gets
-  review, update its row in the table above.
+- [x] Follow-ups that wait on others: when #29 or #30 is merged or gets review, update its row in the table
+  above. Done 2026-12-18: both merged 2026-12-17, so every PR in the table is upstream.
 - [x] [ME] Open the openfst 1.8.4 PR upstream. Done 2026-12-16: #28.
 - [x] Rebuild `~/nutrimatic` with openfst 1.8.4. Done 2026-12-16 at 2b564f5 (`main` 4c44fef plus this file):
   `build/` removed, setup and build rerun, and meson found openfst 1.8.4. `test-expr` and the index steps pass.

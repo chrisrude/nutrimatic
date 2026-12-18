@@ -48,7 +48,7 @@ else:
     exit(1)
 
 print(f"\n➡️ Python setup (pip packages)")
-py_packages = ["conan==2.16.1", "cmake==3.28.3", "pykg-config==1.3.0"]
+py_packages = ["conan==2.35.0", "cmake==3.28.3", "pykg-config==1.3.0"]
 # When uv is installed, mise creates the venv with uv, which leaves out pip
 run_shell("python3", "-m", "ensurepip")
 run_shell("python3", "-m", "pip", "install", *py_packages)
