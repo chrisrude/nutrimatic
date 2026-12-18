@@ -15,7 +15,7 @@ class NutrimaticConan(conan.ConanFile):
 
     requires = ["openfst/1.8.4", "libxml2/2.12.4", "tre/cci.20230717"]
     tool_requires = ["meson/1.7.2", "ninja/1.13.2"]
-    generators = ["MesonToolchain", "PkgConfigDeps", "VirtualBuildEnv"]
+    generators = ["PkgConfigDeps", "VirtualBuildEnv"]
 
     exports_sources = "source/*"
     no_copy_source = True
@@ -27,6 +27,13 @@ class NutrimaticConan(conan.ConanFile):
         self.folders.source = "source"
         self.folders.build = "build"
         self.folders.generators = "build/dep-info"
+
+    def generate(self):
+        tc = conan.tools.meson.MesonToolchain(self)
+        # Conan 2.30+ sets default_library only for library package types,
+        # so pass our 'shared' option to Meson ourselves (Meson's default is shared)
+        tc.default_library = "shared" if self.options.shared else "static"
+        tc.generate()
 
     def build(self):
         meson = conan.tools.meson.Meson(self)
