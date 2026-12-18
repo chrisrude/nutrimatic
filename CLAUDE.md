@@ -90,8 +90,9 @@ Tested 2026-12-18:
 - The index steps on three small texts: the indexes and `find-expr` output are byte-identical across Fedora/GCC
   16, Ubuntu with Conan 2.35 and `~/nutrimatic/build` (Conan 2.16.1). So `main` can carry the change without a
   Brontitall branch.
-- Not tested: moving an existing checkout's `conan.tmp/` from Conan 2.16.1 to 2.35 (Chris's Fedora checkout did
-  that and got through the dependencies); `shared=True` (it would need `find-anagrams` and `find-phone-words` to
+- Chris's Fedora machine (GCC 16.2.1, mise 2026.12.11), in his existing checkout with 163d82e's change: setup
+  and build pass. That also covers moving an existing `conan.tmp/` from Conan 2.16.1 to 2.35.
+- Not tested: `shared=True` (it would need `find-anagrams` and `find-phone-words` to
   link `index_lib` too); clang; macOS.
 
 ## Upstream PRs
