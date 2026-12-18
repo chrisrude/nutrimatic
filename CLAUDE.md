@@ -221,6 +221,11 @@ coreutils older than 9.4. They could be a later PR.
   `build/` removed, setup and build rerun, and meson found openfst 1.8.4. `test-expr` and the index steps pass.
   Brontitall's goldens don't change: all 450 were byte-identical with 1.8.4.
 - [x] [ME] Open the two prepared PRs. Done 2026-12-16: #29 and #30.
+- [ ] [ME] Open the GCC 16 PR upstream: 163d82e (Conan 2.35.0 and `default_library`) cut from upstream `master`,
+  with cb92cad (README's Fedora packages) in it or separate -- pass: the PR is open and in the table above, as
+  `gcc16`; unblocks: upstream building on GCC 16 (Fedora 45)
+- [ ] Follow-up that waits on others (check at the start of a session here): when the GCC 16 PR gets review or is
+  merged, update its row.
 - [ ] [ME] Decide whether to offer more upstream: any of `UPSTREAM-BUGS.md`'s fixes, and a fix for the stale
   `build/` after a dependency change ("Build and test" above) -- pass: each is opened (and added to the table) or
   dropped here with the reason; unblocks: agent work on upstream bug fixes
