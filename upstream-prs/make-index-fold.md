@@ -1,27 +1,9 @@
 # Upstream PR: `make-index --fold`
 
-The pull request for upstream (PuzzleTechHub/nutrimatic), from the fork's `master`. It has four commits on
-upstream's 52a2a44: the change (03a779e) and its tests (e14e9de), then a follow-up to each for `‘` and `ʹ`
-(4190155, b2d4158). For the PR, squash them into two, the change and its tests, so upstream can take the change
-alone or both (the tests need the change). Save the two commit messages below as `change.txt` and `tests.txt`
-(without the indent), then:
-
-    git checkout -b make-index-fold b2d4158
-    git rebase -i 52a2a44
-
-with this to-do list:
-
-    pick 03a779e make-index: --fold, letters folded to ASCII
-    fixup 4190155 make-index --fold: ‘ and ʹ deleted as ' is too
-    exec git commit --amend -q -F change.txt
-    pick e14e9de make-index --fold: tests
-    fixup b2d4158 make-index --fold: tests for ‘ and ʹ
-    exec git commit --amend -q -F tests.txt
-
-That was checked (by `git merge-tree`): each step applies, the change has no test in it, and the result's tree
-is `master`'s b2d4158. Then push `make-index-fold` to GitHub and open the PR with the title and body below. The
-messages leave out the handoff's `Base: master` trailer and the `Co-Authored-By` lines. The fork's notes on it
-are in `CLAUDE.md`, "`make-index --fold`".
+Sent 2026-12-28 as [#31](https://github.com/PuzzleTechHub/nutrimatic/pull/31), from `beyonce`: the change (19910c3)
+and its tests (e183036) on upstream's 52a2a44. This is the text prepared for it; Chris edited the commit messages
+and the body before sending, so the PR and its commits have the final wording. The fork's notes on it are in
+`CLAUDE.md`, "`make-index --fold`".
 
 ## Title
 

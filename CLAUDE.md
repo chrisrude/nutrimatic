@@ -107,10 +107,10 @@ whose text has its letters folded to ASCII, the way its key function, `normalize
 `make-index --fold outfileprefix` does that. Without `--fold`, `make-index` is unchanged.
 
 **The rule:** UTF-8, NFKD; combining marks (General_Category M) dropped, and `‘` `’` `ʹ` `ʻ` `ʼ` (U+2018, U+2019,
-U+02B9, U+02BB, U+02BC) deleted as `'` is; ß ẞ æ Æ œ Œ ø Ø ł Ł đ Đ ð Ð þ Þ ı spelled out (ss, ae, oe, o, l, d, th, i); the ASCII that
-results through `make-index`'s own rule (letters and digits lowercased, `'` deleted, anything else a separator);
-any other character, and invalid UTF-8, a separator. The 40-byte window counts the folded bytes. Nothing depends
-on the locale.
+U+02B9, U+02BB, U+02BC) deleted as `'` is; ß ẞ æ Æ œ Œ ø Ø ł Ł đ Đ ð Ð þ Þ ı spelled out (ss, ae, oe, o, l, d, th,
+i); the ASCII that results through `make-index`'s own rule (letters and digits lowercased, `'` deleted, anything
+else a separator); any other character, and invalid UTF-8, a separator. The 40-byte window counts the folded bytes.
+Nothing depends on the locale.
 
 **The ʻokina and U+02BC** (Chris, 2026-12-28): deleted, so that `Oʻahu` is `oahu`, its usual English spelling,
 and `<ahou>` finds it; and `Baháʼí` is `bahai`. As separators, as Brontitall's `normalize.rs` at 7ee9405 has them,
@@ -181,15 +181,14 @@ archive`), the article lines kept so titles still count ten times, compared by `
 Not tested: macOS (`getline` is POSIX), and a build of the whole dump (Brontitall's `[ME]` step, its
 `WIKI-TITLES.md`, "Build the index with the folded letters").
 
-**Upstream:** on the fork's `master`, which has upstream's 52a2a44 and four commits: the change (03a779e,
-`make-index --fold`, the table and its generator, README's note) and its tests (e14e9de, `test-fold.py`,
-`fold-cases.tsv`, `meson test`, README's line on them), landed from `agent/fold-upstream`, then a follow-up to each
-for `‘` and `ʹ` (4190155, b2d4158), from the same branch made again. `agent/fold-upstream-2`, which redid the two
-commits instead, is superseded: its tree is the same as b2d4158's but for README's wrapping. For the PR, the four
-squash into two, the change and its tests, so that upstream can take either the change alone or both;
-`upstream-prs/make-index-fold.md` has the steps, checked, and the PR's title, body and both commit messages.
-`master`'s `source/` and README's note are the same as `main`'s. `tools/check-fold.py` and this section are
-fork-only.
+**Upstream:** sent 2026-12-28 as [#31](https://github.com/PuzzleTechHub/nutrimatic/pull/31), from `beyonce` (on
+chrisrude and the handoff): two commits on upstream's 52a2a44, the change (19910c3: `make-index --fold`, the table
+and its generator, README's note) and its tests (e183036: `test-fold.py`, `fold-cases.tsv`, `meson test`, README's
+line on them), so that upstream can take the change alone or both. Chris wrote the messages from
+`upstream-prs/make-index-fold.md`'s. Their tree is the one tested here, and `source/` is the same as `main`'s; each
+commit builds alone with `-Werror`, and `test-fold.py` passes 63 of 63 on e183036. `beyonce` is merged into `main`.
+The handoff's `master` was recreated at 52a2a44 for it, so `agent/fold-upstream` and `agent/fold-upstream-2`, which
+built the same change there, are superseded. `tools/check-fold.py` and this section are fork-only.
 
 ## Upstream PRs
 
