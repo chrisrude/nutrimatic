@@ -181,12 +181,15 @@ archive`), the article lines kept so titles still count ten times, compared by `
 Not tested: macOS (`getline` is POSIX), and a build of the whole dump (Brontitall's `[ME]` step, its
 `WIKI-TITLES.md`, "Build the index with the folded letters").
 
-**Upstream:** prepared as `agent/fold-upstream-2` (replacing `agent/fold-upstream`, from before `‘` and `ʹ`), cut
-from `master` (upstream's 52a2a44), for Chris to land on `master` and offer as a PR. It has two commits, so
-upstream can take either the change alone or both: the change (`make-index --fold`, the table and its generator,
-README's note) and its tests (`test-fold.py`, `fold-cases.tsv`, `meson test`, README's line on them). Its `source/`
-is the same as `main`'s. The PR's title and body, and both commit messages, are in
-`upstream-prs/make-index-fold.md`. `tools/check-fold.py` and this section are fork-only.
+**Upstream:** on the fork's `master`, which has upstream's 52a2a44 and four commits: the change (03a779e,
+`make-index --fold`, the table and its generator, README's note) and its tests (e14e9de, `test-fold.py`,
+`fold-cases.tsv`, `meson test`, README's line on them), landed from `agent/fold-upstream`, then a follow-up to each
+for `‘` and `ʹ` (4190155, b2d4158), from the same branch made again. `agent/fold-upstream-2`, which redid the two
+commits instead, is superseded: its tree is the same as b2d4158's but for README's wrapping. For the PR, the four
+squash into two, the change and its tests, so that upstream can take either the change alone or both;
+`upstream-prs/make-index-fold.md` has the steps, checked, and the PR's title, body and both commit messages.
+`master`'s `source/` and README's note are the same as `main`'s. `tools/check-fold.py` and this section are
+fork-only.
 
 ## Upstream PRs
 

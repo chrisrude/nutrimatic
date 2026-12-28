@@ -1,11 +1,27 @@
 # Upstream PR: `make-index --fold`
 
-The pull request for upstream (PuzzleTechHub/nutrimatic), from the handoff branch `agent/fold-upstream-2`: two
-commits on upstream's `master` (52a2a44), the change (3611d6a) and its tests (d2d2b41). Upstream can take the
-change alone, or both; the tests need the change. Push the branch to GitHub as `make-index-fold`, say, and open
-the PR with the title and body below. The second commit's `Base: master` trailer is for the handoff's landing:
-it, and the `Co-Authored-By` lines if you like, can be dropped from the messages before the push, as they are
-below. The fork's notes on it are in `CLAUDE.md`, "`make-index --fold`".
+The pull request for upstream (PuzzleTechHub/nutrimatic), from the fork's `master`. It has four commits on
+upstream's 52a2a44: the change (03a779e) and its tests (e14e9de), then a follow-up to each for `‘` and `ʹ`
+(4190155, b2d4158). For the PR, squash them into two, the change and its tests, so upstream can take the change
+alone or both (the tests need the change). Save the two commit messages below as `change.txt` and `tests.txt`
+(without the indent), then:
+
+    git checkout -b make-index-fold b2d4158
+    git rebase -i 52a2a44
+
+with this to-do list:
+
+    pick 03a779e make-index: --fold, letters folded to ASCII
+    fixup 4190155 make-index --fold: ‘ and ʹ deleted as ' is too
+    exec git commit --amend -q -F change.txt
+    pick e14e9de make-index --fold: tests
+    fixup b2d4158 make-index --fold: tests for ‘ and ʹ
+    exec git commit --amend -q -F tests.txt
+
+That was checked (by `git merge-tree`): each step applies, the change has no test in it, and the result's tree
+is `master`'s b2d4158. Then push `make-index-fold` to GitHub and open the PR with the title and body below. The
+messages leave out the handoff's `Base: master` trailer and the `Co-Authored-By` lines. The fork's notes on it
+are in `CLAUDE.md`, "`make-index --fold`".
 
 ## Title
 
@@ -55,7 +71,7 @@ chains, through both `remove-markup` and ruwex. The only differences came from l
 plain `make-index` cuts. `--fold` is as fast as plain `make-index`. Not tested: macOS (`getline` is POSIX,
 like `remove-markup`'s `unistd.h`).
 
-## Commit message: make-index: --fold, letters folded to ASCII (3611d6a)
+## Commit message: the change (`change.txt`)
 
     make-index: --fold, letters folded to ASCII
 
@@ -102,7 +118,7 @@ like `remove-markup`'s `unistd.h`).
     code point, apart from lines of 64 KiB or more, which plain make-index
     cuts. It's as fast as plain make-index.
 
-## Commit message: make-index --fold: tests (d2d2b41)
+## Commit message: the tests (`tests.txt`)
 
     make-index --fold: tests
 
