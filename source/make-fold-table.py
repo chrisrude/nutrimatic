@@ -3,15 +3,15 @@
 #
 #   python3 make-fold-table.py UnicodeData.txt > fold-table.h
 #
-# The folding: NFKD, combining marks (General_Category M) and U+2019 dropped,
-# a few Latin letters that don't decompose spelled out (FOLDS), and the ASCII
+# The folding: NFKD, combining marks (General_Category M) and the apostrophes
+# outside ASCII (DELETED) dropped, a few Latin letters that don't decompose
+# spelled out (FOLDS), and the ASCII
 # that results put through make-index's own rule (letters and digits kept and
 # lowercased, ' deleted, anything else a separator). Any other character is a
 # separator. The table gives what each character becomes, so make-index needs
 # no Unicode library.
 #
-# The Unicode version should match the Rust crate unicode-normalization that
-# Brontitall's key function uses (0.1.26: Unicode 18.0.0), from
+# fold-table.h is generated from Unicode 18.0.0's
 # https://www.unicode.org/Public/18.0.0/ucd/UnicodeData.txt
 
 import hashlib
@@ -23,7 +23,9 @@ FOLDS = {
     "ø": "o", "Ø": "o", "ł": "l", "Ł": "l", "đ": "d", "Đ": "d",
     "ð": "d", "Ð": "d", "þ": "th", "Þ": "th", "ı": "i",
 }
-DELETED = {0x2019}  # RIGHT SINGLE QUOTATION MARK, deleted as ' is
+# Deleted as ' is, so that "Oʻahu" is "oahu": RIGHT SINGLE QUOTATION MARK,
+# MODIFIER LETTER TURNED COMMA (the ʻokina) and MODIFIER LETTER APOSTROPHE.
+DELETED = {0x2019, 0x02BB, 0x02BC}
 
 # Hangul syllables decompose algorithmically (Unicode, section 3.12).
 S_BASE, L_BASE, V_BASE, T_BASE = 0xAC00, 0x1100, 0x1161, 0x11A7

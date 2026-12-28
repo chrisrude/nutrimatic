@@ -10,9 +10,9 @@ import subprocess
 import sys
 import tempfile
 
-# Cases of make-index's own, as (text, key by --fold): what a title in the
-# shared cases can't have. The keys are those of Brontitall's key function,
-# which reads invalid UTF-8 as U+FFFD.
+# Cases of make-index's own, as (text, key by --fold): what a title in
+# fold-cases.tsv can't have. Invalid UTF-8 is read as U+FFFD would be, a
+# separator.
 EXTRA = [
     # Invalid UTF-8 is a separator, and takes no valid byte after it.
     (b"caf\xc3 au lait \xff\xfe ok", b"caf au lait ok"),
@@ -24,7 +24,7 @@ EXTRA = [
     # Decomposed accents, compatibility forms, quotation marks.
     (b"Beyonce\xcc\x81", b"beyonce"),
     ("ＡＢＣ ¼ ⑴x ㎒".encode(), b"abc 1 4 1 x mhz"),
-    ("it’s it‘s it's".encode(), b"its it s its"),
+    ("it’s it‘s it's Hawaiʻi ʼn".encode(), b"its it s its hawaii n"),
     # The 40-byte window counts folded bytes.
     (b"a" * 39 + "ß".encode() + b"b", b"a" * 39 + b"ssb"),
     (b"word " * 7 + "Straße straße é".encode(), b"word " * 7 + b"strasse strasse e"),
