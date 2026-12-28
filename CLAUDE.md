@@ -7,11 +7,12 @@ fork notes here, not there.
 ## Purpose
 
 - **Keep Nutrimatic building** on current toolchains (GCC 15 and 16, glibc 2.43, current mise).
-- **Serve Brontitall** (src's `puzzle/brontitall/`). Its pattern helper links the parser from
-  `~/nutrimatic/build`, and its goldens come from `find-expr` at d3dbf95.
+- **Serve Brontitall** (`~/brontitall`, a repo of its own). Its pattern helper links the parser from
+  `~/nutrimatic/build`, and its goldens come from `find-expr` at d3dbf95. For its Wikipedia titles, `make-index
+  --fold` folds the corpus's letters to ASCII ("`make-index --fold`" below).
 - **Stage fixes to offer upstream.** For now that's the build fixes (#24, #25, #28, #29 and #30).
   Later, if upstream responds well to those, it may include some of the upstream bugs that Brontitall found. Their
-  plan is src's `puzzle/brontitall/docs/living/UPSTREAM-BUGS.md`, with each entry's "Fix in upstream". Don't start
+  plan is Brontitall's `docs/living/UPSTREAM-BUGS.md`, with each entry's "Fix in upstream". Don't start
   on those until Chris asks.
 
 ## Workflow
@@ -32,7 +33,7 @@ fork notes here, not there.
 - Build, tooling and docs changes: freely.
 - A change to what the search or the parser does (fixing one of `UPSTREAM-BUGS.md`'s bugs, say): this changes
   what Brontitall's helper compiles and what `find-expr` prints. It lands on `main` only together with a
-  Brontitall branch that remakes the affected goldens (src's `puzzle/brontitall/docs/timeline/PROJECT-PLAN.md`,
+  Brontitall branch that remakes the affected goldens (Brontitall's `docs/timeline/PROJECT-PLAN.md`,
   "The agents' setup"). Until then it waits on its branch, or goes upstream.
 
 ## Build and test
@@ -51,8 +52,11 @@ rebuild. Seen 2026-12-16, rebuilding `~/nutrimatic` from openfst 1.8.2 to 1.8.4.
 into an existing checkout hit the same, so Chris described it and the fix in a comment on #28. A fix upstream
 (a README note, or making the build recheck dependencies) is a candidate PR, not yet tried.
 
-There is no test suite. Test with:
+Test with:
 
+- `meson test -C build`, after `. build/dep-info/conanbuild.sh` (Conan's meson): `make-index` with and without
+  `--fold` on `source/fold-cases.tsv` and cases of its own. Without meson: `python3 source/test-fold.py
+  build/make-index build/dump-index source/fold-cases.tsv`.
 - `build/test-expr`: a self-test of the expression engine (10 cases); silent with exit 0 on success, prints
   `FAIL` and exits 1 otherwise. Run it from a scratch directory: it writes `test-expr.index` to the current
   directory.
@@ -94,6 +98,74 @@ Tested 2026-12-18:
   and build pass. That also covers moving an existing `conan.tmp/` from Conan 2.16.1 to 2.35.
 - Not tested: `shared=True` (it would need `find-anagrams` and `find-phone-words` to
   link `index_lib` too); clang; macOS.
+
+## `make-index --fold` (Brontitall's N1), 2026-12-28
+
+Brontitall's Wikipedia titles (its `docs/timeline/WIKI-TITLES.md`, "The letters folded" and N1) want an index
+whose text has its letters folded to ASCII, the way its key function, `normalize(title, Norm::Folded)` in
+`crates/titles/src/normalize.rs`, folds the titles: so that the corpus's `Beyoncé` is `beyonce`, not `beyonc`.
+`make-index --fold outfileprefix` does that. Without `--fold`, `make-index` is unchanged.
+
+**The rule:** UTF-8, NFKD; combining marks (General_Category M) and U+2019 dropped; ß ẞ æ Æ œ Œ ø Ø ł Ł đ Đ ð Ð þ
+Þ ı spelled out (ss, ae, oe, o, l, d, th, i); the ASCII that results through `make-index`'s own rule (letters and
+digits lowercased, `'` deleted, anything else a separator); any other character, and invalid UTF-8, a
+separator. The 40-byte window counts the folded bytes. Nothing depends on the locale.
+
+**How:** a table, not a library. `source/make-fold-table.py` reads the UCD's `UnicodeData.txt` and writes
+`source/fold-table.h`: what each character becomes, as 1,890 ranges (50 KB), with every character not listed a
+separator. So `make-index` gets no new dependency, and the Unicode version is the one Brontitall's crate has:
+unicode-normalization 0.1.26 is Unicode 18.0.0 (`UNICODE_VERSION` in its `tables.rs`), newer than utf8proc or
+ICU from Conan Center. The table folds each character alone; NFKD's reordering of combining marks can't change
+the result, since no character with a combining class folds to a letter or digit (the generator asserts it).
+Invalid UTF-8 skips only the longest valid start of a sequence, as Rust's `from_utf8_lossy` does, so it never
+takes a valid byte after it. `--fold` reads each line whole, where plain `make-index` cuts lines at 64 KiB
+(`fgets` into a 65,536-byte buffer) and indexes each piece as a line of its own.
+
+**Regenerating the table** when Brontitall moves to another unicode-normalization: take that version's
+`UNICODE_VERSION`, then (the header records the file's sha256)
+
+    curl -sSfLo UnicodeData.txt https://www.unicode.org/Public/<version>/ucd/UnicodeData.txt
+    python3 source/make-fold-table.py UnicodeData.txt > source/fold-table.h
+
+and rerun `tools/check-fold.py` (below) against that Brontitall.
+
+**The shared cases:** `source/fold-cases.tsv`, Brontitall's `CASES` from 7ee9405, `crates/titles/src/normalize.rs`
+(a title, its plain key and its folded key, a line). Taken by a script from the Rust source, not retyped.
+`source/test-fold.py` runs each through `make-index` with and without `--fold`, and its key through plain
+`make-index`, and compares `dump-index`'s output; it adds 13 cases of its own (invalid UTF-8, the window, the
+title lines), whose keys were checked with Brontitall's `key`. A table with `ß` folded to `s` fails 5 of them.
+
+**Checked 2026-12-28** (this branch, from a fresh setup; warning-free build, `test-expr` and `meson test` pass),
+with `tools/check-fold.py`, the fork's own check: `make-index --fold` on a text against plain `make-index` on
+each line's key by `brontitall-titles key --norm folded` (Brontitall `make-index` 8a437df, built from `git
+archive`), the article lines kept so titles still count ten times, compared by `merge-indexes 1` and
+`dump-index`:
+
+- **Every code point** but the surrogates (1,111,936, one a line behind a marker word): the same chains.
+  1,107,463 are separators, 2,584 are dropped, and the rest fold to letters or digits.
+- **A slice of enwiki-20261201:** 80 of the multistream file's streams (8,000 pages; 30 streams chosen for
+  their non-ASCII titles, 50 at random), as XML with the file's header stream. Its 2,096 distinct non-ASCII
+  characters: 40,879 Latin letters with diacritics, 12,749 of the table's letters, 4,212 CJK, kana and Hangul,
+  2,601 Cyrillic, 558 Greek, 681 Arabic, 1,764 curly quotes, 811 combining marks. No ligature such as `ﬁ`
+  occurs in it; the code-point check covers those.
+  - Through `remove-markup` (`~/nutrimatic/build`'s): 612,565 lines, with invalid UTF-8 put in 4,502 of them
+    (lone continuation bytes, truncated, overlong, surrogate, above U+10FFFF, `fe`, `ff`): the same 5,841,060
+    chains (4,084,525 distinct).
+  - Through ruwex 0.1.0 (`wikiextractor --no-templates`, upstream README's extractor, so `<doc>` lines and
+    their title lines): 80,313 lines, invalid UTF-8 in 702: the same 3,035,121 chains (2,778,655 distinct).
+  - The only differences are on lines of 64 KiB or more (18 of `remove-markup`'s, up to 448 KB; 1 of ruwex's),
+    which the check leaves out: plain `make-index` cuts them, and `--fold` doesn't. With plain `make-index`'s
+    buffer raised to 1 MiB, the chains of the whole `remove-markup` text agree too (6,415,950).
+- **Plain `make-index`** on that `remove-markup` text, invalid UTF-8 included: its 7 index files are
+  byte-identical to `main`'s (f8a0185).
+- **Speed:** the same (4.7 s with `--fold`, 4.9 s without, for 41 MB).
+
+Not tested: macOS (`getline` is POSIX), and a build of the whole dump (Brontitall's `[ME]` step, its
+`WIKI-TITLES.md`, "Build the index with the folded letters").
+
+**Upstream:** the first commit (`make-index`, the table and its generator, the tests and README's note) stands on
+its own, so it could be offered as it is; `fold-cases.tsv`'s header names Brontitall, which upstream would want
+reworded. `tools/check-fold.py` and this section are fork-only.
 
 ## Upstream PRs
 
@@ -226,6 +298,6 @@ coreutils older than 9.4. They could be a later PR.
   `gcc16`; unblocks: upstream building on GCC 16 (Fedora 45)
 - [ ] Follow-up that waits on others (check at the start of a session here): when the GCC 16 PR gets review or is
   merged, update its row.
-- [ ] [ME] Decide whether to offer more upstream: any of `UPSTREAM-BUGS.md`'s fixes, and a fix for the stale
-  `build/` after a dependency change ("Build and test" above) -- pass: each is opened (and added to the table) or
-  dropped here with the reason; unblocks: agent work on upstream bug fixes
+- [ ] [ME] Decide whether to offer more upstream: any of `UPSTREAM-BUGS.md`'s fixes, `make-index --fold`, and a
+  fix for the stale `build/` after a dependency change ("Build and test" above) -- pass: each is opened (and added
+  to the table) or dropped here with the reason; unblocks: agent work on upstream bug fixes
