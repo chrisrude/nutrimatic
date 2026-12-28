@@ -199,6 +199,7 @@ built the same change there, are superseded. `tools/check-fold.py` and this sect
 | [#28](https://github.com/PuzzleTechHub/nutrimatic/pull/28) | `openfst-184` (5e8a6a0) | Update openfst to 1.8.4 | merged 2026-12-16 |
 | [#29](https://github.com/PuzzleTechHub/nutrimatic/pull/29) | `drop-gettext-override` (533d2d0) | Drop the gettext override (Conan Center fixed tre) | merged 2026-12-17 |
 | [#30](https://github.com/PuzzleTechHub/nutrimatic/pull/30) | `mise-venv` (585e6f4) | Create the venv with current mise | merged 2026-12-17 |
+| [#31](https://github.com/PuzzleTechHub/nutrimatic/pull/31) | `beyonce` (19910c3, e183036) | `make-index --fold`, letters folded to ASCII | open, 2026-12-28 |
 
 #29 and #30 were opened 2026-12-16, each one commit on upstream `master` 155eed9, and both are merged into `main`
 (4c44fef). 585e6f4 is handoff `agent/mise-venv`'s three commits squashed (same tree as df0082e), and 533d2d0 has
@@ -319,8 +320,8 @@ coreutils older than 9.4. They could be a later PR.
 - [ ] [ME] Open the GCC 16 PR upstream: 163d82e (Conan 2.35.0 and `default_library`) cut from upstream `master`,
   with cb92cad (README's Fedora packages) in it or separate -- pass: the PR is open and in the table above, as
   `gcc16`; unblocks: upstream building on GCC 16 (Fedora 45)
-- [ ] Follow-up that waits on others (check at the start of a session here): when the GCC 16 PR gets review or is
-  merged, update its row.
-- [ ] [ME] Decide whether to offer more upstream: any of `UPSTREAM-BUGS.md`'s fixes, `make-index --fold`, and a
-  fix for the stale `build/` after a dependency change ("Build and test" above) -- pass: each is opened (and added
-  to the table) or dropped here with the reason; unblocks: agent work on upstream bug fixes
+- [ ] Follow-up that waits on others (check at the start of a session here): when the GCC 16 PR or #31 gets review
+  or is merged, update its row.
+- [ ] [ME] Decide whether to offer more upstream: any of `UPSTREAM-BUGS.md`'s fixes, and a fix for the stale
+  `build/` after a dependency change ("Build and test" above) -- pass: each is opened (and added to the table) or
+  dropped here with the reason; unblocks: agent work on upstream bug fixes
