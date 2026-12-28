@@ -1,6 +1,5 @@
-# The test cases make-index shares with Brontitall's key function: a title, its key
-# by plain make-index, and its key by make-index --fold, separated by tabs.
-# From Brontitall 7ee9405, crates/titles/src/normalize.rs, CASES.
+# Test cases for make-index: a title, its key by plain make-index, and its key by
+# make-index --fold, separated by tabs. test-fold.py checks them.
 AC/DC	ac dc	ac dc
 Beyoncé	beyonc	beyonce
 Les Misérables	les mis rables	les miserables
@@ -22,3 +21,7 @@ Moscow (Москва)	moscow	moscow
 C++	c	c
 M*A*S*H	m a s h	m a s h
 Ǆ		dz
+Oʻahu	o ahu	oahu
+Baháʼí Faith	bah faith	bahai faith
+Hawai‘i	hawai i	hawaii
+Artemʹev (crater)	artem ev crater	artemev crater
