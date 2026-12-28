@@ -1,0 +1,24 @@
+# The test cases make-index shares with Brontitall's key function: a title, its key
+# by plain make-index, and its key by make-index --fold, separated by tabs.
+# From Brontitall 7ee9405, crates/titles/src/normalize.rs, CASES.
+AC/DC	ac dc	ac dc
+Beyoncé	beyonc	beyonce
+Les Misérables	les mis rables	les miserables
+Hopcroft's algorithm	hopcrofts algorithm	hopcrofts algorithm
+Hopcroft’s algorithm	hopcroft s algorithm	hopcrofts algorithm
+The Lord of the Rings: The Fellowship of the Ring	the lord of the rings the fellowship of the ring	the lord of the rings the fellowship of the ring
+Rock 'n' roll	rock n roll	rock n roll
+Straße	stra e	strasse
+Ærøskøbing	r sk bing	aeroskobing
+Łódź	d	lodz
+Þingvellir	ingvellir	thingvellir
+Guðmundur	gu mundur	gudmundur
+Œuvre	uvre	oeuvre
+ﬁnance	nance	finance
+Tokyo (東京)	tokyo	tokyo
+Moscow (Москва)	moscow	moscow
+東京		
+  (2019 film)  	2019 film	2019 film
+C++	c	c
+M*A*S*H	m a s h	m a s h
+Ǆ		dz
