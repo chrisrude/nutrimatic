@@ -1,7 +1,7 @@
 # Upstream PR: `make-index --fold`
 
-The pull request for upstream (PuzzleTechHub/nutrimatic), from the handoff branch `agent/fold-upstream`: two
-commits on upstream's `master` (52a2a44), the change (03a779e) and its tests (e14e9de). Upstream can take the
+The pull request for upstream (PuzzleTechHub/nutrimatic), from the handoff branch `agent/fold-upstream-2`: two
+commits on upstream's `master` (52a2a44), the change (3611d6a) and its tests (d2d2b41). Upstream can take the
 change alone, or both; the tests need the change. Push the branch to GitHub as `make-index-fold`, say, and open
 the PR with the title and body below. The second commit's `Base: master` trailer is for the handoff's landing:
 it, and the `Co-Authored-By` lines if you like, can be dropped from the messages before the push, as they are
@@ -24,7 +24,9 @@ index files before and after.
 
 **The folding:**
 - NFKD, with combining marks (General_Category M) dropped: `é` is `e`, `ﬁ` is `fi`, `Ａ` is `a`.
-- `’`, `ʻ` and `ʼ` (U+2019, U+02BB, U+02BC) deleted as `'` is: `Hopcroft’s` is `hopcrofts`, `Oʻahu` is `oahu`.
+- `‘`, `’`, `ʹ`, `ʻ` and `ʼ` (U+2018, U+2019, U+02B9, U+02BB, U+02BC) deleted as `'` is: `Hopcroft’s` is
+  `hopcrofts`, `Oʻahu` is `oahu`, `Hawai‘i` is `hawaii`. Deleting one joins letters only where it's between two
+  of them, so quoted words stay apart.
 - A table for the Latin letters that don't decompose: ß ẞ → ss, æ Æ → ae, œ Œ → oe, ø Ø → o, ł Ł → l,
   đ Đ ð Ð → d, þ Þ → th, ı → i.
 - The ASCII that results goes through `make-index`'s existing rule. Any other character is a separator, as
@@ -41,7 +43,7 @@ from Unicode 18.0.0's `UnicodeData.txt`, by `source/make-fold-table.py`. To move
     python3 source/make-fold-table.py UnicodeData.txt > source/fold-table.h
 
 **Two commits,** so you can take the change without the tests if you'd rather not have them. The second adds
-`source/fold-cases.tsv` (23 titles with their keys, with and without `--fold`) and `source/test-fold.py`,
+`source/fold-cases.tsv` (25 titles with their keys, with and without `--fold`) and `source/test-fold.py`,
 which checks them and some cases of its own (invalid UTF-8, the window, title lines), and runs as `meson test`.
 It's the repo's first `meson test`, and it needs Python, which Meson already does.
 
@@ -53,7 +55,7 @@ chains, through both `remove-markup` and ruwex. The only differences came from l
 plain `make-index` cuts. `--fold` is as fast as plain `make-index`. Not tested: macOS (`getline` is POSIX,
 like `remove-markup`'s `unistd.h`).
 
-## Commit message: make-index: --fold, letters folded to ASCII (03a779e)
+## Commit message: make-index: --fold, letters folded to ASCII (3611d6a)
 
     make-index: --fold, letters folded to ASCII
 
@@ -68,8 +70,9 @@ like `remove-markup`'s `unistd.h`).
 
     - NFKD, with combining marks (General_Category M) dropped, so "é" is
       "e" and "ﬁ" is "fi";
-    - ’, ʻ and ʼ (U+2019, U+02BB, U+02BC) deleted as ' is, so "Oʻahu" is
-      "oahu";
+    - ‘ ’ ʹ ʻ ʼ (U+2018, U+2019, U+02B9, U+02BB, U+02BC) deleted as ' is,
+      so "Oʻahu" is "oahu" and "Hawai‘i" is "hawaii" (deleting one joins
+      letters only where it's between two of them);
     - a table for the Latin letters that don't decompose: ß ẞ ss, æ Æ ae,
       œ Œ oe, ø Ø o, ł Ł l, đ Đ ð Ð d, þ Þ th, ı i.
 
@@ -99,24 +102,23 @@ like `remove-markup`'s `unistd.h`).
     code point, apart from lines of 64 KiB or more, which plain make-index
     cuts. It's as fast as plain make-index.
 
-
-## Commit message: make-index --fold: tests (e14e9de)
+## Commit message: make-index --fold: tests (d2d2b41)
 
     make-index --fold: tests
 
-    source/fold-cases.tsv has 23 test cases, one a line: a title, its key
-    by plain make-index, and its key by make-index --fold (AC/DC, Beyoncé,
-    Straße, Ærøskøbing, Łódź, Þingvellir, ﬁnance, Tokyo (東京), Oʻahu and
-    others). source/test-fold.py runs each title through make-index, with
-    and without --fold, and its key through plain make-index, and checks
-    that the two indexes have the same chains (by dump-index). It adds cases
-    of its own for invalid UTF-8 (truncated, overlong, surrogates, stray
-    bytes), the 40-byte window with a folded "ß" across it, and title lines,
-    which count ten times.
+    source/fold-cases.tsv has 25 test cases, one a line: a title, its key by
+    plain make-index, and its key by make-index --fold (AC/DC, Beyoncé,
+    Straße, Ærøskøbing, Łódź, Þingvellir, ﬁnance, Tokyo (東京), Oʻahu, Hawai‘i
+    and others). source/test-fold.py runs each title through make-index,
+    with and without --fold, and its key through plain make-index, and
+    checks that the two indexes have the same chains (by dump-index). It
+    adds cases of its own for invalid UTF-8 (truncated, overlong,
+    surrogates, stray bytes), the 40-byte window with a folded "ß" across
+    it, and title lines, which count ten times.
 
     meson test runs it (test 'fold'); so does
 
         python3 source/test-fold.py build/make-index build/dump-index source/fold-cases.tsv
 
-    Tested on Ubuntu 26.04 with GCC 15.2: meson test passes, 59 of 59
+    Tested on Ubuntu 26.04 with GCC 15.2: meson test passes, 63 of 63
     checks. With "ß" folded to "s" in the table, 5 of them fail.

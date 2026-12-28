@@ -23,9 +23,11 @@ FOLDS = {
     "ø": "o", "Ø": "o", "ł": "l", "Ł": "l", "đ": "d", "Đ": "d",
     "ð": "d", "Ð": "d", "þ": "th", "Þ": "th", "ı": "i",
 }
-# Deleted as ' is, so that "Oʻahu" is "oahu": RIGHT SINGLE QUOTATION MARK,
-# MODIFIER LETTER TURNED COMMA (the ʻokina) and MODIFIER LETTER APOSTROPHE.
-DELETED = {0x2019, 0x02BB, 0x02BC}
+# Deleted as ' is, so that "Oʻahu" is "oahu": LEFT and RIGHT SINGLE
+# QUOTATION MARK, MODIFIER LETTER PRIME (as in "Rusʹ"), MODIFIER LETTER
+# TURNED COMMA (the ʻokina) and MODIFIER LETTER APOSTROPHE. Deleting a
+# character joins letters only where it's between two of them.
+DELETED = {0x2018, 0x2019, 0x02B9, 0x02BB, 0x02BC}
 
 # Hangul syllables decompose algorithmically (Unicode, section 3.12).
 S_BASE, L_BASE, V_BASE, T_BASE = 0xAC00, 0x1100, 0x1161, 0x11A7

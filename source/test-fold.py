@@ -24,7 +24,8 @@ EXTRA = [
     # Decomposed accents, compatibility forms, quotation marks.
     (b"Beyonce\xcc\x81", b"beyonce"),
     ("ＡＢＣ ¼ ⑴x ㎒".encode(), b"abc 1 4 1 x mhz"),
-    ("it’s it‘s it's Hawaiʻi ʼn".encode(), b"its it s its hawaii n"),
+    ("it’s it‘s it's Hawaiʻi ʼn Rusʹ ‘quoted’".encode(),
+     b"its its its hawaii n rus quoted"),
     # The 40-byte window counts folded bytes.
     (b"a" * 39 + "ß".encode() + b"b", b"a" * 39 + b"ssb"),
     (b"word " * 7 + "Straße straße é".encode(), b"word " * 7 + b"strasse strasse e"),

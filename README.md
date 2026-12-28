@@ -101,11 +101,12 @@ To actually use Nutrimatic, you will need to build an index from Wikipedia.
    By default `make-index` keeps only the ASCII letters and digits, so
    `Beyoncé` is indexed as `beyonc`. With `make-index --fold`, letters are
    folded to ASCII (Unicode NFKD with the accents dropped, a table for
-   letters such as `ß`, `æ` and `ø`, and `’`, `ʻ` and `ʼ` deleted as `'`
-   is), so `Beyoncé` is `beyonce` and `Oʻahu` is `oahu`; other scripts are
-   still separators. `source/fold-cases.tsv` has examples, which
-   `python3 source/test-fold.py build/make-index build/dump-index
-   source/fold-cases.tsv` (or `meson test -C build`) checks.
+   letters such as `ß`, `æ` and `ø`, and `‘`, `’`, `ʹ`, `ʻ` and `ʼ`
+   deleted as `'` is), so `Beyoncé` is `beyonce` and `Oʻahu` is `oahu`;
+   other scripts are still separators. `source/fold-cases.tsv` has
+   examples, which `python3 source/test-fold.py build/make-index
+   build/dump-index source/fold-cases.tsv` (or `meson test -C build`)
+   checks.
 
 4. Merge the indexes; I normally do this in two stages:
 

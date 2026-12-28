@@ -106,8 +106,8 @@ whose text has its letters folded to ASCII, the way its key function, `normalize
 `crates/titles/src/normalize.rs`, folds the titles: so that the corpus's `Beyoncé` is `beyonce`, not `beyonc`.
 `make-index --fold outfileprefix` does that. Without `--fold`, `make-index` is unchanged.
 
-**The rule:** UTF-8, NFKD; combining marks (General_Category M) dropped, and `’` `ʻ` `ʼ` (U+2019, U+02BB, U+02BC)
-deleted as `'` is; ß ẞ æ Æ œ Œ ø Ø ł Ł đ Đ ð Ð þ Þ ı spelled out (ss, ae, oe, o, l, d, th, i); the ASCII that
+**The rule:** UTF-8, NFKD; combining marks (General_Category M) dropped, and `‘` `’` `ʹ` `ʻ` `ʼ` (U+2018, U+2019,
+U+02B9, U+02BB, U+02BC) deleted as `'` is; ß ẞ æ Æ œ Œ ø Ø ł Ł đ Đ ð Ð þ Þ ı spelled out (ss, ae, oe, o, l, d, th, i); the ASCII that
 results through `make-index`'s own rule (letters and digits lowercased, `'` deleted, anything else a separator);
 any other character, and invalid UTF-8, a separator. The 40-byte window counts the folded bytes. Nothing depends
 on the locale.
@@ -116,9 +116,12 @@ on the locale.
 and `<ahou>` finds it; and `Baháʼí` is `bahai`. As separators, as Brontitall's `normalize.rs` at 7ee9405 has them,
 they made `o ahu` and `baha i`. They're in 3,468 and 1,628 of enwiki-20261201's titles. Deleting a character
 matters only between two letters, so it can't join words. Indexing both forms was considered and not taken.
-The change also makes `ŉ` (U+0149, which decomposes to `ʼn`) `n`. Brontitall's `normalize.rs` has to follow,
-with the two new cases; until it does, `tools/check-fold.py` reports those three characters, and the lines
-that have them, as differences.
+The change also makes `ŉ` (U+0149, which decomposes to `ʼn`) `n`. Then (Chris, the same day) `‘` and `ʹ` too:
+`‘` is in 1,925 titles, many as an ʻokina (`Hawai‘i`, `Tohir Yo‘ldoshev`), and `ʹ` in 211, from Russian
+transliteration (`Rusʹ`, `Artemʹev`). `‘` is also an opening quote, but there it's next to a separator anyway.
+U+0374 (GREEK NUMERAL SIGN) decomposes to `ʹ`, so it's deleted too. Brontitall's `normalize.rs` has to follow,
+deleting all five, with the four new cases; until it does, `tools/check-fold.py` reports the six characters, and
+the lines that have them, as differences.
 
 **How:** a table, not a library. `source/make-fold-table.py` reads the UCD's `UnicodeData.txt` and writes
 `source/fold-table.h`: what each character becomes, as 1,890 ranges (50 KB), with every character not listed a
@@ -140,7 +143,8 @@ and rerun `tools/check-fold.py` (below) against that Brontitall.
 
 **The shared cases:** `source/fold-cases.tsv` (a title, its plain key and its folded key, a line): Brontitall's 21
 `CASES` from 7ee9405, `crates/titles/src/normalize.rs`, taken by a script from the Rust source, not retyped; then
-`Oʻahu` and `Baháʼí Faith` (2026-12-28), which Brontitall's `CASES` should get too. The file doesn't name its
+`Oʻahu`, `Baháʼí Faith`, `Hawai‘i` and `Artemʹev (crater)` (2026-12-28), which Brontitall's `CASES` should
+get too. The file doesn't name its
 source, since it may go upstream. `source/test-fold.py` runs each through `make-index` with and without
 `--fold`, and its key through plain `make-index`, and compares `dump-index`'s output; it adds 13 cases of its
 own (invalid UTF-8, the window, the title lines), whose keys were checked with Brontitall's `key`. A table with
@@ -170,19 +174,19 @@ archive`), the article lines kept so titles still count ten times, compared by `
 - **Plain `make-index`** on that `remove-markup` text, invalid UTF-8 included: its 7 index files are
   byte-identical to `main`'s (f8a0185).
 - **Speed:** the same (4.7 s with `--fold`, 4.9 s without, for 41 MB).
-- **After the ʻokina change** (2026-12-28), against the same Brontitall with `normalize.rs` changed to delete
-  `ʻ` and `ʼ` too (in a scratch copy): every code point, the `remove-markup` text (5,840,913 chains) and the
-  ruwex text (3,035,045) agree. `meson test` and `test-expr` pass, and the build is warning-free.
+- **After the apostrophes' change** (2026-12-28), against the same Brontitall with `normalize.rs` changed to
+  delete all five (in a scratch copy): every code point, the `remove-markup` text (5,840,910 chains) and the
+  ruwex text (3,035,044) agree. `meson test` (63 checks) and `test-expr` pass, and the build is warning-free.
 
 Not tested: macOS (`getline` is POSIX), and a build of the whole dump (Brontitall's `[ME]` step, its
 `WIKI-TITLES.md`, "Build the index with the folded letters").
 
-**Upstream:** prepared as `agent/fold-upstream`, cut from `master` (upstream's 52a2a44), for Chris to land on
-`master` and offer as a PR. It has two commits, so upstream can take either the change alone or both: the
-change (`make-index --fold`, the table and its generator, README's note) and its tests (`test-fold.py`,
-`fold-cases.tsv`, `meson test`, README's line on them). Its `source/` is the same as `main`'s. The PR's title
-and body, and both commit messages, are in `upstream-prs/make-index-fold.md`. `tools/check-fold.py` and this
-section are fork-only.
+**Upstream:** prepared as `agent/fold-upstream-2` (replacing `agent/fold-upstream`, from before `‘` and `ʹ`), cut
+from `master` (upstream's 52a2a44), for Chris to land on `master` and offer as a PR. It has two commits, so
+upstream can take either the change alone or both: the change (`make-index --fold`, the table and its generator,
+README's note) and its tests (`test-fold.py`, `fold-cases.tsv`, `meson test`, README's line on them). Its `source/`
+is the same as `main`'s. The PR's title and body, and both commit messages, are in
+`upstream-prs/make-index-fold.md`. `tools/check-fold.py` and this section are fork-only.
 
 ## Upstream PRs
 
